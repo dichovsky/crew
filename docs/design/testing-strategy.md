@@ -121,10 +121,10 @@ smoke job.
   crash before its commit (real `run()` path, fault injected through the Io seam) rolls the
   database back to v1 with no partial schema;
 - the `launch_token` stamp is set on the create-only join (never on resume) and never appears
-  in output, and `reapByLaunchToken` deletes only untouched (no Task/Event/Message footprint)
-  token-matching active rows — freeing their ids so the same team can launch again — leaving
-  touched/foreign/no-token/archived rows intact; the launcher reaps only after a confirmed
-  teardown and skips it otherwise;
+  in output. `reapByLaunchToken` deletes only active rows with the matching token and no
+  Task, Task Event, Message, or Review Worktree references. An Inspector's Review Worktree
+  survives while unused ids from the same launch become available again. The launcher reaps
+  only after a confirmed teardown and skips it otherwise;
 - doctor detects drift in exported built-ins, stale Leases, and archived owners;
 - the released v7->v8 migration rejects direct-name and prospective shadow-name collisions,
   backfills both indexes before stamping v8, and rolls back all objects/backfill on failure;

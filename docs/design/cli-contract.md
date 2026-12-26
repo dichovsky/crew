@@ -317,12 +317,12 @@ crew team resume <session> [--json]
   for each launch — in each pane's environment. This variable is **reserved**: `crew join`
   reads it to record which launch created the new Agent, and operators must not set it
   themselves. The token never appears in any output. Only after a session teardown that crew
-  could **confirm** does crew delete the untouched Agent rows carrying that token (rows with
-  no Task, Task Event, or Message attached — safe to remove because nothing else refers to
-  them). Deleting them frees their ids, so the same team can be launched again immediately;
-  crew never touches an Agent that existed before the launch, carries a different launch's
-  token, or was actually used. This cleanup is best-effort and is **skipped** when the
-  teardown could not be confirmed (the panes may still be live, so their rows stay active).
+  could **confirm** does crew delete the untouched Agent rows carrying that token.
+  A Task, Task Event, Message, or Review Worktree referencing an Agent keeps that Agent
+  active. Other unused ids from the failed launch become available for immediate reuse.
+  Crew leaves pre-existing Agents and Agents with a different launch token alone.
+  Cleanup is best-effort and is **skipped** when teardown could not be confirmed
+  (the panes may still be live, so their rows stay active).
   Rows that were used, and rows a skipped or failed cleanup leaves behind, remain active and
   listed by `crew agents`; remove them with `crew leave`, or reset the workspace with
   `crew clean`.

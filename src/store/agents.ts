@@ -185,8 +185,8 @@ export function leaveAgentTx(db: DatabaseSync, id: string, now: number): AgentRe
  * Remove every untouched Agent stamped with this launch's token (the
  * launch-teardown scoped reap). "Untouched" means the row has no
  * footprint: no Task reference (creator/assignee/reviewer/lease owner), no
- * attributed Task Event, and no Message sent or received — so it has no
- * referential history and `DELETE` leaves no orphan. The row is DELETED rather
+ * attributed Task Event, no Message sent or received, and no Review Worktree.
+ * With no references, `DELETE` leaves no orphan. The row is DELETED rather
  * than archived because an archived row still reserves its id and would block
  * the launch preflight (`preexistingAgentIds` counts archived rows); removing
  * the pristine join row frees the id so the same team is immediately
@@ -211,6 +211,9 @@ export function reapByLaunchTokenTx(db: DatabaseSync, launchToken: string): numb
           AND NOT EXISTS (
             SELECT 1 FROM messages m
              WHERE m.sender_id = agents.id OR m.recipient_id = agents.id
+          )
+          AND NOT EXISTS (
+            SELECT 1 FROM review_worktrees rw WHERE rw.agent_id = agents.id
           )`,
     )
     .run(launchToken);
