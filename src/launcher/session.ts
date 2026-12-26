@@ -582,9 +582,9 @@ async function buildOwnedSession(
  * if teardown failed the panes' participant processes may still be alive, and
  * removing their (untouched) Agent rows would break them with AGENT_INACTIVE on
  * their next operation — strictly worse than the leave-intact baseline. On a
- * confirmed teardown, delete only the UNTOUCHED rows this launch created (stamped
- * with launchToken, no Task/Event/Message footprint) so the same team is
- * immediately relaunchable; touched/foreign rows are left for doctor/retry.
+ * confirmed teardown, delete only untouched rows stamped with this launchToken.
+ * Task, Task Event, Message, and Review Worktree references keep the Agent active.
+ * Unused ids become available for immediate relaunch.
  */
 async function teardownOwnedSession(
   io: Io,

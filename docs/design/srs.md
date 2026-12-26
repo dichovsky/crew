@@ -610,7 +610,7 @@ rather than restating them.
   create (`launch_token`, create-path only). *Verify: automated test — `tests/store/launch-token.test.ts`.*
 - **FR-H25 — Scoped teardown reap.** Only after a confirmed session teardown shall the reap
   (the cleanup that deletes launch-created Agent rows) remove the rows carrying that token
-  which left no footprint — no Task reference, no attributed Task Event, no Message — freeing
+  which have no Task, Task Event, Message, or Review Worktree references. This frees
   their ids for immediate relaunch. *Verify: automated test —
   `tests/store/launch-token.test.ts`.*
 - **FR-H26 — Reap never over-reaches.** The reap shall never touch an Agent that existed

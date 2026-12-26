@@ -1091,6 +1091,28 @@ describe('reapByLaunchToken (scoped launch-teardown reap)', () => {
     }
   });
 
+  it('keeps a Review Worktree owner without blocking cleanup of an unused peer', () => {
+    const store = new Store(dbPath(), { clock: () => 0 });
+    try {
+      store.joinAgent({ id: 'inspector', role: 'inspector', launchToken: TOKEN });
+      store.joinAgent({ id: 'unused', role: 'worker', launchToken: TOKEN });
+      // No Task, Event, or Message refers to this Inspector.
+      const review = store.createReviewWorktree({
+        agentId: 'inspector',
+        path: '/data/crew/worktrees/abc/review-inspector',
+        baseRef: 'main',
+      });
+
+      expect(store.reapByLaunchToken(TOKEN)).toBe(1);
+      expect(store.getAgent('unused')).toBeNull();
+      expect(store.getAgent('inspector')?.status).toBe('active');
+      expect(store.getReviewWorktree('inspector')).toEqual(review);
+      expect(store.reapByLaunchToken(TOKEN)).toBe(0);
+    } finally {
+      store.close();
+    }
+  });
+
   it('returns 0 when no untouched row matches the token (degrades to baseline)', () => {
     const path = dbPath();
     const store = new Store(path, { clock: () => 0 });
